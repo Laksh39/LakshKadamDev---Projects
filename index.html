@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>lakshkadamdev — Projects</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cyan: #00f5ff;
+      --magenta: #ff2d78;
+      --yellow: #ffe600;
+      --green: #00ff9d;
+      --orange: #ff8c3a;
+      --bg: #020610;
+      --card-bg: #0a1020;
+      --grid: rgba(0,245,255,0.04);
+      --glow-cyan: 0 0 18px #00f5ff88, 0 0 60px #00f5ff22;
+      --glow-mag: 0 0 18px #ff2d7888, 0 0 60px #ff2d7822;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: #c8deff;
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      animation: gridShift 20s linear infinite;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes gridShift {
+      0%   { background-position: 0 0, 0 0; }
+      100% { background-position: 0 48px, 48px 0; }
+    }
+
+    /* PAGE SYSTEM */
+    .page {
+      display: none;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .page.active { display: block; }
+    .page.visible { opacity: 1; }
+
+    .wrapper {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* SHARED */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: none;
+      border: none;
+      font-family: 'Share Tech Mono', monospace;
+      cursor: pointer;
+      padding: 32px 0 0;
+      transition: gap 0.2s;
+    }
+    .back-btn:hover { gap: 14px; }
+    .back-btn::before { content: '←'; font-size: 1rem; }
+
+    .header-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta), transparent);
+      margin-top: 40px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 28px 0 44px;
+      border-top: 1px solid rgba(0,245,255,0.07);
+      font-size: 0.7rem;
+      color: #2a3a5a;
+      letter-spacing: 0.2em;
+    }
+    footer span { color: var(--magenta); }
+
+    .cursor {
+      display: inline-block;
+      width: 7px; height: 13px;
+      background: var(--cyan);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    @keyframes glitch {
+      0%   { clip-path: inset(0 0 90% 0); }
+      25%  { text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan); clip-path: inset(20% 0 60% 0); }
+      50%  { text-shadow: -3px 0 var(--magenta), 3px 0 var(--cyan); clip-path: inset(50% 0 30% 0); }
+      75%  { clip-path: inset(70% 0 10% 0); }
+      100% { text-shadow: var(--glow-cyan); clip-path: inset(0); }
+    }
+
+    /* ══ HOME PAGE ══ */
+    #home header {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+    .home-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+    #home h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 18px 0 12px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.4s;
+    }
+    #home h1 .name  { color: #fff; text-shadow: var(--glow-cyan); }
+    #home h1 .dash  { color: var(--cyan); margin: 0 12px; }
+    #home h1 .label { color: var(--magenta); text-shadow: var(--glow-mag); }
+    #home h1:hover .name { animation: glitch 0.3s steps(2) 1; }
+
+    .home-tagline {
+      font-size: 0.85rem;
+      color: #607090;
+      letter-spacing: 0.15em;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.6s;
+    }
+    .home-line {
+      width: 260px; height: 1px;
+      margin: 32px auto 0;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 0.9s;
+    }
+    .home-section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.4em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      text-align: center;
+      margin: 64px 0 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 1s;
+    }
+    .home-section-title::before,
+    .home-section-title::after { content: '//'; margin: 0 14px; color: var(--magenta); opacity: 0.6; }
+
+    .home-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 100px;
+    }
+    @media (max-width: 640px) { .home-cards { grid-template-columns: 1fr; } }
+
+    .home-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,245,255,0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      text-decoration: none;
+      display: block;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: transform 0.35s ease, border-color 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .home-card:nth-child(1) { animation: fadeUp 0.7s ease forwards 1.1s; }
+    .home-card:nth-child(2) { animation: fadeUp 0.7s ease forwards 1.3s; }
+
+    .home-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan), inset 0 0 40px rgba(0,245,255,0.03);
+    }
+    .home-card.magenta:hover {
+      border-color: var(--magenta);
+      box-shadow: var(--glow-mag), inset 0 0 40px rgba(255,45,120,0.03);
+    }
+    .home-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+      z-index: 2;
+      transition: width 0.3s, height 0.3s;
+    }
+    .home-card.magenta::before { border-color: var(--magenta); }
+    .home-card:hover::before { width: 60px; height: 60px; }
+    .home-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 36px; height: 36px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+      z-index: 2;
+      transition: width 0.3s, height 0.3s;
+    }
+    .home-card.magenta::after { border-color: var(--magenta); }
+    .home-card:hover::after { width: 60px; height: 60px; }
+
+    .card-img-placeholder {
+      width: 100%; height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .placeholder-tracker { background: linear-gradient(135deg, #050d20, #0a1535, #020a18); }
+    .placeholder-knight  { background: linear-gradient(135deg, #1a0a05, #2a1208, #100804); }
+    .placeholder-icon {
+      font-size: 5rem; position: relative; z-index: 1;
+      filter: drop-shadow(0 0 20px currentColor);
+    }
+    .placeholder-tracker .placeholder-icon { color: var(--cyan); }
+    .placeholder-knight  .placeholder-icon { color: #ff8c3a; }
+    .card-img-placeholder::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .card-body { padding: 24px 24px 28px; }
+    .card-tag {
+      font-size: 0.65rem; letter-spacing: 0.3em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .home-card:not(.magenta) .card-tag { color: var(--cyan); }
+    .home-card.magenta .card-tag { color: #ff8c3a; }
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem; font-weight: 700; color: #fff;
+      margin-bottom: 12px; line-height: 1.3;
+    }
+    .card-desc { font-size: 0.8rem; color: #607090; line-height: 1.7; margin-bottom: 20px; }
+    .card-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--cyan); transition: gap 0.2s;
+    }
+    .home-card.magenta .card-cta { color: #ff8c3a; }
+    .home-card:hover .card-cta { gap: 14px; }
+    .card-cta::after { content: '→'; font-size: 1rem; }
+
+    /* ══ BOOTCAMP PAGE ══ */
+    #bootcamp header { padding: 40px 0 48px; }
+    .boot-label {
+      font-size: 0.72rem; letter-spacing: 0.35em;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 16px;
+    }
+    #bootcamp h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.8rem); font-weight: 900;
+      color: #fff; text-shadow: var(--glow-cyan);
+      margin-bottom: 14px; line-height: 1.15;
+    }
+    .boot-tagline { font-size: 0.82rem; color: #607090; letter-spacing: 0.12em; margin-bottom: 28px; }
+
+    .monorepo-banner {
+      display: inline-flex; align-items: center; gap: 14px;
+      background: rgba(0,245,255,0.05);
+      border: 1px solid rgba(0,245,255,0.2);
+      border-radius: 3px; padding: 12px 20px;
+      text-decoration: none;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .monorepo-banner:hover {
+      background: rgba(0,245,255,0.1);
+      border-color: var(--cyan); box-shadow: var(--glow-cyan);
+    }
+    .monorepo-banner::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--cyan); box-shadow: var(--glow-cyan);
+    }
+    .monorepo-icon { font-size: 1.2rem; }
+    .monorepo-text { display: flex; flex-direction: column; gap: 2px; }
+    .monorepo-label { font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--cyan); }
+    .monorepo-name { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #fff; }
+    .monorepo-arrow { margin-left: 8px; color: var(--cyan); font-size: 1.1rem; transition: transform 0.2s; }
+    .monorepo-banner:hover .monorepo-arrow { transform: translateX(5px); }
+
+    .stats-bar { display: flex; gap: 32px; padding: 24px 0; flex-wrap: wrap; }
+    .stat { display: flex; flex-direction: column; gap: 4px; }
+    .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--cyan); }
+    .stat-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: #4a6080; }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 0.7rem;
+      letter-spacing: 0.4em; color: var(--cyan); text-transform: uppercase; margin: 16px 0 28px;
+    }
+    .section-title::before { content: '// '; color: var(--magenta); opacity: 0.7; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px; padding-bottom: 80px;
+    }
+
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,245,255,0.1);
+      border-radius: 3px; padding: 22px 22px 20px;
+      text-decoration: none; display: flex; flex-direction: column; gap: 10px;
+      position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(20px);
+      transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s, opacity 0.45s ease;
+    }
+    .project-card.visible { opacity: 1; transform: translateY(0); }
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent, var(--cyan));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent, var(--cyan)) 50%, transparent),
+                  0 0 60px color-mix(in srgb, var(--accent, var(--cyan)) 15%, transparent);
+    }
+    .project-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent, var(--cyan)); box-shadow: 0 0 10px var(--accent, var(--cyan));
+      opacity: 0.6; transition: opacity 0.3s;
+    }
+    .project-card:hover::before { opacity: 1; }
+
+    .project-number { font-size: 0.6rem; letter-spacing: 0.3em; color: var(--accent, var(--cyan)); opacity: 0.5; }
+    .project-icon { font-size: 1.8rem; line-height: 1; }
+    .project-name { font-family: 'Orbitron', sans-serif; font-size: 0.88rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .project-desc { font-size: 0.76rem; color: #5a7090; line-height: 1.7; flex: 1; }
+    .project-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 4px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .project-tag { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent, var(--cyan)); opacity: 0.7; }
+    .project-arrow { font-size: 0.9rem; color: var(--accent, var(--cyan)); opacity: 0.5; transition: opacity 0.2s, transform 0.2s; }
+    .project-card:hover .project-arrow { opacity: 1; transform: translateX(4px); }
+  </style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div id="home" class="page">
+  <div class="wrapper">
+    <header>
+      <div class="home-label">// builder portfolio //</div>
+      <h1>
+        <span class="name">lakshkadamdev</span>
+        <span class="dash">—</span>
+        <span class="label">Projects</span>
+      </h1>
+      <div class="home-tagline">AI · Web · Code · Hardware<span class="cursor"></span></div>
+      <div class="home-line"></div>
+    </header>
+
+    <div class="home-section-title">Creations</div>
+
+    <div class="home-cards">
+      <div class="home-card" onclick="goTo('bootcamp')">
+        <div class="card-img-placeholder placeholder-tracker">
+          <span class="placeholder-icon">🚀</span>
+        </div>
+        <div class="card-body">
+          <div class="card-tag">// Web · Pi · Python · AI</div>
+          <div class="card-title">AI Bootcamp Spring 2026</div>
+          <div class="card-desc">10 projects across 15 days — web apps, Raspberry Pi systems, computer vision, voice assistants, and more.</div>
+          <div class="card-cta">View Projects</div>
+        </div>
+      </div>
+
+      <a class="home-card magenta" href="https://github.com/Laksh39/The_Scorned_Knight" target="_blank" rel="noopener">
+        <div class="card-img-placeholder placeholder-knight">
+          <span class="placeholder-icon">⚔️</span>
+        </div>
+        <div class="card-body">
+          <div class="card-tag">// Python · AI · Notebook</div>
+          <div class="card-title">The Scorned Knight</div>
+          <div class="card-desc">An AI-powered Python project exploring intelligent gameplay and decision-making — built with creative coding and machine learning.</div>
+          <div class="card-cta">View on GitHub</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  <footer><div class="wrapper">LAKSHKADAMDEV &nbsp;·&nbsp; BUILT WITH <span>♥</span> &amp; AI &nbsp;·&nbsp; 2026</div></footer>
+</div>
+
+<!-- ══ BOOTCAMP ══ -->
+<div id="bootcamp" class="page">
+  <div class="wrapper">
+    <button class="back-btn" onclick="goTo('home')">Back to Projects</button>
+
+    <header>
+      <div class="boot-label">// AI Pro-Builder Bootcamp · Spring 2026 //</div>
+      <h1>Bootcamp Creations<span class="cursor"></span></h1>
+      <div class="boot-tagline">15 days · 10 projects · built with AI, Python, React &amp; Raspberry Pi</div>
+
+      <a class="monorepo-banner" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026" target="_blank" rel="noopener">
+        <span class="monorepo-icon">🗂️</span>
+        <span class="monorepo-text">
+          <span class="monorepo-label">// Monorepo</span>
+          <span class="monorepo-name">AI_Bootcamp_Spring2026</span>
+        </span>
+        <span class="monorepo-arrow">→</span>
+      </a>
+
+      <div class="header-line"></div>
+
+      <div class="stats-bar">
+        <div class="stat"><span class="stat-value">10</span><span class="stat-label">Projects</span></div>
+        <div class="stat"><span class="stat-value">15</span><span class="stat-label">Days</span></div>
+        <div class="stat"><span class="stat-value">33</span><span class="stat-label">Commits</span></div>
+        <div class="stat"><span class="stat-value">3</span><span class="stat-label">Platforms</span></div>
+      </div>
+    </header>
+
+    <div class="section-title">All Projects</div>
+
+    <div class="projects-grid">
+      <a class="project-card" style="--accent:#00f5ff" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/AI-Bootcamp-2026" target="_blank" rel="noopener">
+        <div class="project-number">01</div><div class="project-icon">📚</div>
+        <div class="project-name">AI-Bootcamp-2026</div>
+        <div class="project-desc">Resources, notes, and mission briefings from the 15-Day AI Pro-Builder Bootcamp Spring 2026.</div>
+        <div class="project-footer"><span class="project-tag">Notes · Docs</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#00ff9d" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/Bootcamp-progress-tracker" target="_blank" rel="noopener">
+        <div class="project-number">02</div><div class="project-icon">📊</div>
+        <div class="project-name">Bootcamp-progress-tracker</div>
+        <div class="project-desc">TypeScript version of the gamified bootcamp progress tracker with XP, leveling, and Firebase sync.</div>
+        <div class="project-footer"><span class="project-tag">TypeScript · Firebase</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#bf7fff" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/Neuron" target="_blank" rel="noopener">
+        <div class="project-number">03</div><div class="project-icon">🧠</div>
+        <div class="project-name">Neuron</div>
+        <div class="project-desc">A single artificial neuron trained from scratch in Python across multiple epochs — no ML libraries, just math.</div>
+        <div class="project-footer"><span class="project-tag">Python · Math · ML</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#00f5ff" href="https://laksh39.github.io/New-Bootcamp-Progress-Tracker/" target="_blank" rel="noopener">
+        <div class="project-number">04</div><div class="project-icon">🚀</div>
+        <div class="project-name">New-Bootcamp-Progress-Tracker</div>
+        <div class="project-desc">Gamified bootcamp progress web app with 15 mission cards, XP system, Firebase, and parent authentication.</div>
+        <div class="project-footer"><span class="project-tag">React · Firebase · Web</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#ff8c3a" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/Person-detector" target="_blank" rel="noopener">
+        <div class="project-number">05</div><div class="project-icon">👁️</div>
+        <div class="project-name">Person-detector</div>
+        <div class="project-desc">Raspberry Pi camera system that notifies a website when a person has been in frame for 3+ seconds.</div>
+        <div class="project-footer"><span class="project-tag">Pi · Camera · CV</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#ff2d78" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/SAFETY" target="_blank" rel="noopener">
+        <div class="project-number">06</div><div class="project-icon">🛡️</div>
+        <div class="project-name">SAFETY</div>
+        <div class="project-desc">Rules and guidelines for safe, responsible AI use — a critical framework built during the bootcamp.</div>
+        <div class="project-footer"><span class="project-tag">AI Ethics · Docs</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#ffe600" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/item-identification" target="_blank" rel="noopener">
+        <div class="project-number">07</div><div class="project-icon">🔍</div>
+        <div class="project-name">item-identification</div>
+        <div class="project-desc">Real-time object detection on a Raspberry Pi using YOLO — identifies and labels items through a live camera feed.</div>
+        <div class="project-footer"><span class="project-tag">YOLO · Pi · CV</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#00ff9d" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/talk-to-pi-no-website-" target="_blank" rel="noopener">
+        <div class="project-number">08</div><div class="project-icon">🎙️</div>
+        <div class="project-name">talk-to-pi-no-website</div>
+        <div class="project-desc">Terminal-based voice assistant on the Pi — speak in, get voice and text back, no browser needed.</div>
+        <div class="project-footer"><span class="project-tag">Voice · Python · Pi</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#00f5ff" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/talk-to-raspberry-pi" target="_blank" rel="noopener">
+        <div class="project-number">09</div><div class="project-icon">🖥️</div>
+        <div class="project-name">talk-to-raspberry-pi</div>
+        <div class="project-desc">Full-stack web dashboard for the Pi — send messages, monitor RAM and temperature, and receive Boss Detector alerts.</div>
+        <div class="project-footer"><span class="project-tag">Full-Stack · Pi · Web</span><span class="project-arrow">→</span></div>
+      </a>
+
+      <a class="project-card" style="--accent:#bf7fff" href="https://github.com/Laksh39/AI_Bootcamp_Spring2026/tree/main/test-brain" target="_blank" rel="noopener">
+        <div class="project-number">10</div><div class="project-icon">⚗️</div>
+        <div class="project-name">test-brain</div>
+        <div class="project-desc">AI reasoning and experimentation sandbox — a testing ground for local LLM ideas and concepts.</div>
+        <div class="project-footer"><span class="project-tag">LLM · Experiments</span><span class="project-arrow">→</span></div>
+      </a>
+    </div>
+  </div>
+  <footer><div class="wrapper">LAKSHKADAMDEV &nbsp;·&nbsp; AI BOOTCAMP SPRING 2026 &nbsp;·&nbsp; BUILT WITH <span>♥</span> &amp; AI</div></footer>
+</div>
+
+<script>
+  function goTo(pageId) {
+    const current = document.querySelector('.page.active');
+    const next = document.getElementById(pageId);
+    if (!next || next === current) return;
+
+    if (current) {
+      current.classList.remove('visible');
+      setTimeout(() => {
+        current.classList.remove('active');
+        showPage(next);
+      }, 350);
+    } else {
+      showPage(next);
+    }
+  }
+
+  function showPage(page) {
+    page.classList.add('active');
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      page.classList.add('visible');
+      if (page.id === 'bootcamp') {
+        page.querySelectorAll('.project-card').forEach((c, i) => {
+          setTimeout(() => c.classList.add('visible'), 200 + i * 60);
+        });
+      }
+    }));
+  }
+
+  // Boot on home
+  showPage(document.getElementById('home'));
+</script>
+</body>
+</html>
